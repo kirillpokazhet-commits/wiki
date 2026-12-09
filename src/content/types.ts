@@ -1,4 +1,4 @@
-export type TermCategory = 'files' | 'git' | 'deploy' | 'antigravity' | 'quotas'
+export type TermCategory = 'files' | 'git' | 'deploy' | 'antigravity' | 'quotas' | 'scaling'
 
 export interface GlossaryTerm {
   id: string
@@ -70,6 +70,9 @@ export type EmbeddedWidgetId =
   | 'deploy-pipeline'
   | 'antigravity-workbench'
   | 'quota-advisor'
+  | 'architecture-explorer'
+  | 'launch-checklist'
+  | 'emergency-triage'
 
 export interface LessonBlock {
   id: string

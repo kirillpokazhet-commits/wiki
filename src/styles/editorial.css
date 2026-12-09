@@ -2248,3 +2248,153 @@ p {
     align-items: flex-start;
   }
 }
+
+/* =========================================================
+ * Этап 4: Схема архитектуры, чек-лист запуска и скорая помощь
+ * ========================================================= */
+
+.wf-arch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+
+.wf-arch-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wf-arch-node {
+  flex: 1;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.wf-arch-node--inactive {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.wf-arch-node--active:hover {
+  border-color: var(--accent-border);
+}
+
+.wf-arch-node--selected {
+  opacity: 1;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wf-arch-node__head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.wf-arch-node__sub {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.wf-arch-node__role {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wf-arch-arrow {
+  flex-shrink: 0;
+  color: var(--text-faint);
+}
+
+.wf-arch-when {
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+
+/* Checklist */
+.wf-checklist-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wf-checklist-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wf-check-pill--detailed {
+  align-items: flex-start;
+  padding: 11px 13px;
+}
+
+.wf-check-pill--detailed .wf-check-pill__box {
+  margin-top: 2px;
+}
+
+.wf-check-pill__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13.5px;
+}
+
+.wf-check-pill__text strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.wf-check-pill__text .wf-muted {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Emergency Triage */
+.wf-triage-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--text-primary);
+}
+
+.wf-triage-dont {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  font-size: 13px;
+  color: var(--danger-text);
+}
+
+.wf-triage-dont svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .wf-arch-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -19,11 +19,14 @@ import {
   X,
 } from 'lucide-react'
 import { AntigravityWorkbench } from './components/AntigravityWorkbench'
+import { ArchitectureExplorer } from './components/ArchitectureExplorer'
 import { CaseSimulator } from './components/CaseSimulator'
 import { CopyButton } from './components/CopyButton'
 import { DeployPipelineSimulator } from './components/DeployPipelineSimulator'
+import { EmergencyTriage } from './components/EmergencyTriage'
 import { FileTreeExplorer } from './components/FileTreeExplorer'
 import { GitBranchSandbox } from './components/GitBranchSandbox'
+import { LaunchChecklist } from './components/LaunchChecklist'
 import { QuotaAdvisor } from './components/QuotaAdvisor'
 import { RichText } from './components/RichText'
 import { SearchModal } from './components/SearchModal'
@@ -442,6 +445,15 @@ export function App() {
                           ) : null}
                           {lesson.embedWidget === 'quota-advisor' ? (
                             <QuotaAdvisor />
+                          ) : null}
+                          {lesson.embedWidget === 'architecture-explorer' ? (
+                            <ArchitectureExplorer />
+                          ) : null}
+                          {lesson.embedWidget === 'launch-checklist' ? (
+                            <LaunchChecklist />
+                          ) : null}
+                          {lesson.embedWidget === 'emergency-triage' ? (
+                            <EmergencyTriage />
                           ) : null}
 
                           {lesson.promptExample ? (
