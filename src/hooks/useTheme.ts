@@ -36,7 +36,7 @@ export function useTheme() {
     if (themeColorMeta) {
       themeColorMeta.setAttribute(
         'content',
-        theme === 'dark' ? '#0d0f14' : '#fbfbfc'
+        theme === 'dark' ? '#131312' : '#F7F7F5'
       )
     }
   }, [theme])

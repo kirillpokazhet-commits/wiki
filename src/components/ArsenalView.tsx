@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import {
   Bookmark,
-  CheckCircle2,
+  Check,
   Circle,
-  Compass,
   FileCode2,
   ListChecks,
   RotateCcw,
-  Sparkles,
   Wrench,
 } from 'lucide-react'
 import {
@@ -18,6 +16,7 @@ import {
   SKILLS_CATALOG,
 } from '../content/arsenal'
 import { SkillCategory } from '../content/types'
+import { CodeBlock } from './CodeBlock'
 import { CopyButton } from './CopyButton'
 
 export type ArsenalSubTab = 'skills' | 'rules' | 'checklists'
@@ -58,20 +57,36 @@ export function ArsenalView({
   const doneChecklistCount = activeChecklist.items.filter((i) =>
     checkedItems.includes(i.id)
   ).length
+  const checklistPct = Math.round(
+    (doneChecklistCount / Math.max(1, activeChecklist.items.length)) * 100
+  )
 
   return (
     <div className="wf-page">
       <header className="wf-page__header">
-        <div className="wf-page__meta">
-          <span className="wf-tag wf-tag--accent">Рабочий арсенал</span>
-          <span className="wf-tag">{SKILLS_CATALOG.length} проверенных скиллов</span>
-          <span className="wf-tag">{RULE_TEMPLATES.length} шаблона Rules</span>
-          <span className="wf-tag">{PROJECT_CHECKLISTS.length} чек-листов ведения</span>
+        <div className="wf-eyebrow">
+          <span>Рабочий арсенал</span>
+          <span className="wf-eyebrow__sep">/</span>
+          <span>{SKILLS_CATALOG.length} скиллов</span>
+          <span className="wf-eyebrow__sep">·</span>
+          <span>{RULE_TEMPLATES.length} шаблона Rules</span>
+          <span className="wf-eyebrow__sep">·</span>
+          <span>{PROJECT_CHECKLISTS.length} чек-листов</span>
         </div>
-        <h1 className="wf-page__title">Скиллы, Правила проекта и Чек-листы</h1>
+        <h1 className="wf-page__title">
+          Скиллы,{' '}
+          <span
+            className="ed-inline-sticker"
+            style={{ background: 'var(--pastel-2)' }}
+          >
+            <span>✦</span>
+            <span>{SKILLS_CATALOG.length} инструментов</span>
+          </span>{' '}
+          Правила проекта и Чек-листы
+        </h1>
         <p className="wf-page__subtitle">
-          Готовые усилители для твоего ИИ-агента: где искать и как ставить лучшие скиллы,
-          какие файлы правил положить в новый проект и по каким чек-листам вести разработку.
+          Готовые усилители для ИИ-агента: проверенные скиллы, файлы правил для
+          нового проекта и интерактивные чек-листы запуска.
         </p>
       </header>
 
@@ -81,50 +96,44 @@ export function ArsenalView({
           className={`hb-subtab ${subTab === 'skills' ? 'hb-subtab--active' : ''}`}
           onClick={() => setSubTab('skills')}
         >
-          <Wrench size={15} />
-          <span>Лучшие Скиллы и где искать</span>
+          <Wrench size={14} />
+          <span>Скиллы</span>
         </button>
         <button
           type="button"
           className={`hb-subtab ${subTab === 'rules' ? 'hb-subtab--active' : ''}`}
           onClick={() => setSubTab('rules')}
         >
-          <FileCode2 size={15} />
-          <span>Шаблоны .agents/rules/</span>
+          <FileCode2 size={14} />
+          <span>Шаблоны Rules</span>
         </button>
         <button
           type="button"
           className={`hb-subtab ${subTab === 'checklists' ? 'hb-subtab--active' : ''}`}
           onClick={() => setSubTab('checklists')}
         >
-          <ListChecks size={15} />
-          <span>Чек-листы ведения (5)</span>
+          <ListChecks size={14} />
+          <span>Чек-листы (5)</span>
         </button>
       </div>
 
-      {/* 1. Скиллы и источники поиска */}
+      {/* 1. Скиллы */}
       {subTab === 'skills' && (
         <div className="hb-cards-stack">
-          <section className="wf-lesson-card">
-            <span className="wf-label wf-label--icon">
-              <Compass size={13} />
-              Шпаргалка: 4 способа находить новые проверенные скиллы под любую задачу
-            </span>
-            <div className="hb-keypoints">
-              {SKILL_DISCOVERY_SOURCES.map((src) => (
-                <div key={src.id} className="hb-keypoint-card">
-                  <strong>{src.title}</strong>
+          <div className="hb-keypoints">
+            {SKILL_DISCOVERY_SOURCES.map((src, idx) => (
+              <div key={src.id} className="hb-keypoint-row">
+                <span className="hb-keypoint-num">0{idx + 1}</span>
+                <div className="hb-keypoint-body">
+                  <strong>{src.title.replace(/^\d+\.\s*/, '')}</strong>
                   <p>
                     <code className="wf-inline-code">{src.urlOrCommand}</code>
                   </p>
                   <p>{src.description}</p>
-                  <p style={{ fontSize: '12.5px', color: 'var(--ok-text)' }}>
-                    <strong>Как проверять качество:</strong> {src.safetyTip}
-                  </p>
                 </div>
-              ))}
-            </div>
-          </section>
+              </div>
+            ))}
+          </div>
 
           <div className="wf-chips">
             <button
@@ -132,7 +141,7 @@ export function ArsenalView({
               className={`wf-chip ${skillFilter === 'all' ? 'wf-chip--active' : ''}`}
               onClick={() => setSkillFilter('all')}
             >
-              Все скиллы ({SKILLS_CATALOG.length})
+              Все ({SKILLS_CATALOG.length})
             </button>
             {SKILL_CATEGORIES.map((cat) => (
               <button
@@ -146,95 +155,85 @@ export function ArsenalView({
             ))}
           </div>
 
-          {filteredSkills.map((sk) => {
-            const saved = isBookmarked(`skill:${sk.id}`)
-            return (
-              <article key={sk.id} id={sk.id} className="hb-info-card">
-                <div className="wf-lesson-card__top">
-                  <div className="wf-page__meta">
-                    <span className="wf-tag wf-tag--accent">{sk.category}</span>
-                    {sk.isBuiltIn ? (
-                      <span className="wf-tag wf-status-pill--optimal">
-                        Уже доступен у тебя
-                      </span>
-                    ) : (
-                      <span className="wf-tag">{sk.sourceLabel}</span>
+          <div className="hb-skills-grid">
+            {filteredSkills.map((sk) => {
+              const saved = isBookmarked(`skill:${sk.id}`)
+              return (
+                <article key={sk.id} id={sk.id} className="hb-skill-card">
+                  <div className="hb-lesson__top">
+                    <span className="wf-eyebrow">
+                      {sk.isBuiltIn ? 'Встроен' : sk.category}
+                    </span>
+                    <button
+                      type="button"
+                      className={`wf-icon-btn ${saved ? 'wf-icon-btn--active' : ''}`}
+                      onClick={() => onToggleBookmark(`skill:${sk.id}`)}
+                      title="Сохранить в закладки"
+                      aria-label="Закладка"
+                    >
+                      <Bookmark size={14} />
+                    </button>
+                  </div>
+
+                  <h2 className="hb-skill-card__title">{sk.name}</h2>
+                  <p>{sk.whatItSolves}</p>
+                  <p style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+                    <strong>Когда включать:</strong> {sk.whenToTrigger}
+                  </p>
+
+                  <div className="hb-step-cmd" style={{ marginTop: 'auto' }}>
+                    <pre>{sk.installOrUseCommand}</pre>
+                    {!sk.isBuiltIn && (
+                      <CopyButton
+                        text={sk.installOrUseCommand}
+                        label="Копировать"
+                        compact
+                      />
                     )}
                   </div>
-                  <button
-                    type="button"
-                    className={`wf-icon-btn ${saved ? 'wf-icon-btn--active' : ''}`}
-                    onClick={() => onToggleBookmark(`skill:${sk.id}`)}
-                    title="Сохранить в закладки"
-                    aria-label="Закладка"
-                  >
-                    <Bookmark size={15} />
-                  </button>
-                </div>
 
-                <h2 className="wf-lesson-card__title">{sk.name}</h2>
-                <p>{sk.whatItSolves}</p>
-                <p className="wf-muted" style={{ fontSize: '13.5px' }}>
-                  <strong>Когда включать:</strong> {sk.whenToTrigger}
-                </p>
-
-                <div className="hb-step-cmd">
-                  <pre>{sk.installOrUseCommand}</pre>
-                  {!sk.isBuiltIn && (
-                    <CopyButton
-                      text={sk.installOrUseCommand}
-                      label="Копировать команду"
-                      compact
-                    />
-                  )}
-                </div>
-
-                <div className="wf-prompt-box">
-                  <div className="wf-prompt-box__head">
-                    <span className="wf-label wf-label--icon">
-                      <Sparkles size={13} />
-                      Пример запроса с этим скиллом
-                    </span>
-                    <CopyButton text={sk.examplePrompt} compact />
+                  <div className="wf-prompt-box" style={{ padding: '10px 12px' }}>
+                    <div className="wf-prompt-box__head">
+                      <span className="wf-label">Пример запроса</span>
+                      <CopyButton text={sk.examplePrompt} label="Копировать" compact />
+                    </div>
+                    <p className="wf-prompt-text" style={{ fontSize: 12 }}>
+                      «{sk.examplePrompt}»
+                    </p>
                   </div>
-                  <p className="wf-prompt-text">«{sk.examplePrompt}»</p>
-                </div>
-              </article>
-            )
-          })}
+                </article>
+              )
+            })}
+          </div>
         </div>
       )}
 
-      {/* 2. Готовые шаблоны .agents/rules/ */}
+      {/* 2. Шаблоны Rules */}
       {subTab === 'rules' && (
-        <div className="hb-cards-stack">
+        <div className="hb-lesson-stream">
           {RULE_TEMPLATES.map((rule) => (
-            <article key={rule.id} id={rule.id} className="hb-info-card">
-              <div className="wf-lesson-card__top">
-                <code className="wf-inline-code">{rule.filePath}</code>
-                <CopyButton
-                  text={rule.content}
-                  label="Скопировать файл правила"
-                  compact
-                />
-              </div>
-              <h2 className="wf-lesson-card__title">{rule.title}</h2>
-              <p className="wf-muted">{rule.whenToUse}</p>
+            <article key={rule.id} id={rule.id} className="hb-section-card">
+              <h2 className="hb-lesson__title">{rule.title}</h2>
+              <p className="hb-lesson__summary">{rule.whenToUse}</p>
 
-              <div className="hb-code-walkthrough">
-                <pre className="hb-code-block">{rule.content}</pre>
-              </div>
+              <CodeBlock
+                filePath={rule.filePath}
+                code={rule.content}
+                copyLabel="Скопировать правило"
+              />
             </article>
           ))}
         </div>
       )}
 
-      {/* 3. Интерактивные чек-листы ведения проекта */}
+      {/* 3. Чек-листы */}
       {subTab === 'checklists' && (
         <div className="hb-cards-stack">
           <div className="wf-chips">
             {PROJECT_CHECKLISTS.map((cl) => {
-              const count = cl.items.filter((i) => checkedItems.includes(i.id)).length
+              const count = cl.items.filter((i) =>
+                checkedItems.includes(i.id)
+              ).length
               return (
                 <button
                   key={cl.id}
@@ -250,10 +249,10 @@ export function ArsenalView({
             })}
           </div>
 
-          <section className="wf-lesson-card">
-            <div className="wf-lesson-card__top">
-              <span className="wf-tag wf-tag--accent">
-                Выполнено {doneChecklistCount} из {activeChecklist.items.length}
+          <section className="hb-section-card" style={{ paddingTop: 0 }}>
+            <div className="hb-lesson__top">
+              <span className="wf-eyebrow">
+                Выполнено {doneChecklistCount} из {activeChecklist.items.length} ({checklistPct}%)
               </span>
               {doneChecklistCount > 0 && (
                 <button
@@ -263,35 +262,44 @@ export function ArsenalView({
                     onResetChecklist(activeChecklist.items.map((i) => i.id))
                   }
                 >
-                  <RotateCcw size={13} />
-                  <span>Сбросить для нового проекта</span>
+                  <RotateCcw size={12} />
+                  <span>Сбросить</span>
                 </button>
               )}
             </div>
 
-            <h2 className="wf-lesson-card__title">{activeChecklist.title}</h2>
-            <p className="wf-muted">{activeChecklist.subtitle}</p>
+            <div className="vf-meter">
+              <div
+                className="vf-meter__fill"
+                style={{ width: `${checklistPct}%` }}
+              />
+            </div>
 
-            <div className="wf-checklist-group">
+            <h2 className="hb-lesson__title">{activeChecklist.title}</h2>
+            <p className="hb-lesson__summary">{activeChecklist.subtitle}</p>
+
+            <div className="hb-checklist-list">
               {activeChecklist.items.map((item) => {
                 const checked = checkedItems.includes(item.id)
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    className={`wf-option ${checked ? 'wf-option--optimal' : ''}`}
+                    className={`hb-check-row ${checked ? 'hb-check-row--done' : ''}`}
                     onClick={() => onToggleChecklistItem(item.id)}
                   >
-                    <span style={{ marginTop: 2, flexShrink: 0 }}>
-                      {checked ? (
-                        <CheckCircle2 size={18} color="var(--ok-text)" />
-                      ) : (
-                        <Circle size={18} color="var(--text-muted)" />
-                      )}
+                    <span
+                      style={{
+                        marginTop: 2,
+                        flexShrink: 0,
+                        color: checked ? 'var(--ok-text)' : 'var(--text-faint)',
+                      }}
+                    >
+                      {checked ? <Check size={16} /> : <Circle size={16} />}
                     </span>
-                    <div className="wf-check-pill__text">
+                    <div className="hb-check-row__text">
                       <strong>{item.label}</strong>
-                      <span className="wf-muted">{item.hint}</span>
+                      <span>{item.hint}</span>
                     </div>
                   </button>
                 )

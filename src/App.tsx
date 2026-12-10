@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
   BookOpen,
-  CheckCircle2,
+  Check,
   FileText,
   Layers,
   Menu,
@@ -45,6 +45,7 @@ export function App() {
   const [arsenalKey, setArsenalKey] = useState(0)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [scrollPct, setScrollPct] = useState(0)
 
   const { theme, toggleTheme } = useTheme()
   const {
@@ -65,9 +66,27 @@ export function App() {
         setIsSearchOpen((prev) => !prev)
       }
     }
+    const onScroll = () => {
+      const doc = document.documentElement
+      const max = doc.scrollHeight - doc.clientHeight
+      setScrollPct(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0)
+    }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
+
+  useEffect(() => {
+    if (!isMobileMenuOpen && !isSearchOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [isMobileMenuOpen, isSearchOpen])
 
   const activeStage = useMemo(
     () =>
@@ -80,6 +99,10 @@ export function App() {
     () => CURRICULUM_STAGES.reduce((acc, s) => acc + s.lessons.length, 0),
     []
   )
+
+  const progressPct = totalLessons
+    ? Math.round((progress.completedLessons.length / totalLessons) * 100)
+    : 0
 
   const openStage = (stageId: string, scrollToLessonId?: string) => {
     setActiveStageId(stageId)
@@ -171,9 +194,14 @@ export function App() {
   }
 
   return (
-    <div className="wf-app">
-      {/* Верхняя панель */}
+    <div className="wf-app" data-phase={activeStage.phaseNumber}>
+      {/* Верхняя панель + тонкая scroll-driven полоса чтения */}
       <header className="wf-topbar">
+        <span
+          className="wf-scroll-bar"
+          style={{ width: `${scrollPct}%` }}
+          aria-hidden="true"
+        />
         <div className="wf-topbar__left">
           <button
             type="button"
@@ -181,7 +209,7 @@ export function App() {
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Открыть меню фаз и модулей"
           >
-            <Menu size={18} />
+            <Menu size={17} />
           </button>
 
           <button
@@ -189,7 +217,11 @@ export function App() {
             className="wf-brand"
             onClick={() => openStage('stage-1')}
           >
-            <span className="wf-brand__mark">P</span>
+            <span className="wf-brand__mark" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M5 3h14v6H11l8 8v4H5v-8h8L5 5V3z" />
+              </svg>
+            </span>
             <span className="wf-brand__text">
               <strong>Путь Вайбкодера</strong>
               <span className="wf-brand__sub wf-desktop-only">
@@ -204,17 +236,29 @@ export function App() {
           className="wf-search-trigger"
           onClick={() => setIsSearchOpen(true)}
         >
-          <Search size={15} />
+          <Search size={14} />
           <span className="wf-search-trigger__placeholder">
-            Поиск: «сломал сайт», «VITE_ ключи», «хостинг РФ», «скиллы»…
+            Поиск по урокам, инструкциям и стекам…
           </span>
           <kbd className="wf-kbd wf-desktop-only">Ctrl K</kbd>
         </button>
 
         <div className="wf-topbar__right">
-          <span className="wf-progress-pill wf-desktop-only">
-            Пройдено: {progress.completedLessons.length} / {totalLessons}
-          </span>
+          <div
+            className="wf-progress-mini wf-desktop-only"
+            title={`Пройдено ${progress.completedLessons.length} из ${totalLessons} уроков`}
+          >
+            <span>
+              {progress.completedLessons.length}/{totalLessons}
+            </span>
+            <span className="wf-progress-mini__track">
+              <span
+                className="wf-progress-mini__fill"
+                style={{ width: `${progressPct}%` }}
+              />
+            </span>
+          </div>
+
           <button
             type="button"
             className="wf-icon-btn"
@@ -222,7 +266,7 @@ export function App() {
             title={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
             aria-label="Переключить тему"
           >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
         </div>
       </header>
@@ -240,7 +284,7 @@ export function App() {
           className={`wf-sidebar ${isMobileMenuOpen ? 'wf-sidebar--open' : ''}`}
         >
           <div className="wf-sidebar__mobile-head wf-mobile-only">
-            <strong>5 фаз и рабочие разделы</strong>
+            <strong>Навигация</strong>
             <button
               type="button"
               className="wf-icon-btn"
@@ -252,7 +296,7 @@ export function App() {
           </div>
 
           <nav className="wf-nav-group" aria-label="Главные разделы">
-            <span className="wf-label">Рабочий центр</span>
+            <span className="wf-label">Разделы</span>
 
             <button
               type="button"
@@ -261,8 +305,8 @@ export function App() {
               }`}
               onClick={() => openStage(activeStageId)}
             >
-              <BookOpen size={16} />
-              <span>Программа обучения</span>
+              <BookOpen size={15} />
+              <span>Программа</span>
               <span className="wf-count">
                 {progress.completedLessons.length}/{totalLessons}
               </span>
@@ -275,8 +319,8 @@ export function App() {
               }`}
               onClick={() => openPlaybooks('all')}
             >
-              <FileText size={16} />
-              <span>Инструкции по правкам</span>
+              <FileText size={15} />
+              <span>Инструкции</span>
               <span className="wf-count">{PLAYBOOKS.length}</span>
             </button>
 
@@ -287,8 +331,8 @@ export function App() {
               }`}
               onClick={() => openNavigator('niches')}
             >
-              <Layers size={16} />
-              <span>Стеки, языки и ниши</span>
+              <Layers size={15} />
+              <span>Стеки и ниши</span>
               <span className="wf-count">{NICHE_BLUEPRINTS.length}</span>
             </button>
 
@@ -299,28 +343,35 @@ export function App() {
               }`}
               onClick={() => openArsenal('skills')}
             >
-              <Wrench size={16} />
-              <span>Скиллы, Rules и Чек-листы</span>
+              <Wrench size={15} />
+              <span>Арсенал и Rules</span>
               <span className="wf-count">{SKILLS_CATALOG.length}</span>
             </button>
 
             <button
               type="button"
-              className="wf-nav-item"
-              style={{ color: 'var(--danger-text)', marginTop: 4 }}
+              className="wf-nav-item wf-nav-item--danger"
               onClick={() => openPlaybooks('Аварийка: если сломал')}
             >
-              <AlertTriangle size={16} />
-              <span>Аварийка: если сломал</span>
+              <AlertTriangle size={15} />
+              <span>Аварийка: откат</span>
             </button>
           </nav>
 
-          {/* 5 взаимосвязанных фаз и 10 модулей */}
+          {/* Дерево из 5 фаз и 10 модулей */}
           <div className="wf-nav-group">
-            <span className="wf-label">Система из 5 фаз (от 0 до профи)</span>
+            <span className="wf-label">Маршрут · 5 фаз</span>
             {CURRICULUM_PHASES.map((phase) => (
               <div key={phase.phaseNumber} className="hb-phase-group">
-                <span className="hb-phase-label">{phase.phaseTitle}</span>
+                <span className="hb-phase-label">
+                  <span
+                    className="hb-phase-dot"
+                    style={{
+                      background: `var(--pastel-${phase.phaseNumber})`,
+                    }}
+                  />
+                  <span>{phase.phaseTitle}</span>
+                </span>
                 <div className="wf-module-list">
                   {phase.stages.map((st) => {
                     const doneCount = st.lessons.filter((l) =>
@@ -336,19 +387,21 @@ export function App() {
                         type="button"
                         className={`wf-module-item ${
                           isActive ? 'wf-module-item--active' : ''
-                        }`}
+                        } ${allDone ? 'wf-module-item--done' : ''}`}
                         onClick={() => openStage(st.id)}
                       >
                         <span className="wf-module-item__num">
-                          {allDone ? <CheckCircle2 size={13} /> : st.number}
+                          {allDone ? (
+                            <Check size={12} />
+                          ) : (
+                            String(st.number).padStart(2, '0')
+                          )}
                         </span>
-                        <span className="wf-module-item__body">
-                          <span className="wf-module-item__title">
-                            {st.shortTitle}
-                          </span>
-                          <span className="wf-module-item__meta">
-                            Уроков: {doneCount}/{st.lessons.length}
-                          </span>
+                        <span className="wf-module-item__title">
+                          {st.shortTitle}
+                        </span>
+                        <span className="wf-module-item__meta">
+                          {doneCount}/{st.lessons.length}
                         </span>
                       </button>
                     )
@@ -359,16 +412,11 @@ export function App() {
           </div>
 
           <div className="wf-sidebar__note">
-            <strong>Локальное сохранение</strong>
-            <span>
-              Все твои отметки уроков, галочки чек-листов, закладки и личные заметки
-              сохраняются в браузере.
-            </span>
+            <span>Прогресс и заметки сохраняются локально в браузере.</span>
             {progress.completedLessons.length > 0 && (
               <button
                 type="button"
                 className="wf-link-btn"
-                style={{ alignSelf: 'flex-start', marginTop: 4 }}
                 onClick={() => {
                   if (window.confirm('Сбросить весь прогресс уроков и чек-листов?')) {
                     resetAll()
@@ -439,7 +487,7 @@ export function App() {
           }`}
           onClick={() => openStage(activeStageId)}
         >
-          <BookOpen size={18} />
+          <BookOpen size={17} />
           <span>Программа</span>
         </button>
         <button
@@ -449,7 +497,7 @@ export function App() {
           }`}
           onClick={() => openPlaybooks('all')}
         >
-          <FileText size={18} />
+          <FileText size={17} />
           <span>Инструкции</span>
         </button>
         <button
@@ -459,8 +507,8 @@ export function App() {
           }`}
           onClick={() => openNavigator('niches')}
         >
-          <Layers size={18} />
-          <span>Стеки и ниши</span>
+          <Layers size={17} />
+          <span>Стеки</span>
         </button>
         <button
           type="button"
@@ -469,7 +517,7 @@ export function App() {
           }`}
           onClick={() => openArsenal('skills')}
         >
-          <Wrench size={18} />
+          <Wrench size={17} />
           <span>Арсенал</span>
         </button>
       </nav>

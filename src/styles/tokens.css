@@ -1,120 +1,171 @@
 /*
- * Дизайн-токены настольной книги (Этап 2: Редакционный стиль Linear / Stripe Docs / Бюро)
- * Чтобы перекрасить тему или изменить типографику, правь переменные только в этом файле.
+ * Дизайн-токены: Contemporary Playful Editorial Minimalism (референс sigmoon.studio)
+ * Нейтральная журнальная база (#F7F7F5 / #EAEAE8 / #D4D4D4 / #777777 / #181818)
+ * + 5 мягких пастелей для фаз, inline-графики и асимметричных editorial-спредов.
  */
 
 :root {
-  /* Шрифты */
+  /* Типографика: выразительный гротеск Onest для oversized-заголовков + Inter + JetBrains Mono */
+  --font-display: 'Onest', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Типографическая шкала */
+  /* Типографическая шкала (высокий контраст размеров) */
   --text-xs: 12px;
   --text-sm: 13.5px;
   --text-base: 15.5px;
   --text-lg: 18px;
-  --text-xl: 21px;
-  --text-2xl: 30px;
+  --text-xl: clamp(22px, 2.2vw, 28px);
+  --text-2xl: clamp(32px, 4.1vw, 50px);
 
   /* Скругления */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
   --radius-pill: 999px;
 
   /* Размеры каркаса */
   --topbar-h: 58px;
-  --sidebar-w: 292px;
+  --sidebar-w: 256px;
+  --toc-w: 200px;
   --bottombar-h: 64px;
-  --content-max-w: 840px;
+  --content-max-w: 780px;
 
-  /* Светлая тема (по умолчанию) */
-  --bg-page: #fbfbfc;
+  /* Нейтральная база (Light Editorial Stone) */
+  --bg-page: #f7f7f5;
   --bg-surface: #ffffff;
-  --bg-subtle: #f4f5f7;
-  --bg-hover: #eef0f4;
-  --bg-code: #f3f4f7;
-  --bg-glass: rgba(251, 251, 252, 0.86);
+  --bg-subtle: #eaeae8;
+  --bg-hover: #e2e2df;
+  --bg-code: #efefec;
+  --bg-glass: rgba(247, 247, 245, 0.86);
 
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-default: rgba(15, 23, 42, 0.13);
-  --border-strong: rgba(15, 23, 42, 0.24);
+  --border-subtle: rgba(24, 24, 24, 0.08);
+  --border-default: #d4d4d4;
+  --border-strong: rgba(24, 24, 24, 0.28);
 
-  --text-primary: #111318;
-  --text-secondary: #424957;
-  --text-muted: #6c7484;
-  --text-faint: #8e96a6;
+  --text-primary: #181818;
+  --text-secondary: #585856;
+  --text-muted: #777777;
+  --text-faint: #a3a3a0;
 
-  /* Сдержанный редакционный акцент (индиго-синий в духе Stripe / Linear) */
-  --accent: #3b5bdb;
-  --accent-hover: #2f4cc4;
-  --accent-soft: rgba(59, 91, 219, 0.08);
-  --accent-soft-hover: rgba(59, 91, 219, 0.14);
-  --accent-border: rgba(59, 91, 219, 0.25);
-  --accent-contrast: #ffffff;
+  /* Основной контрастный чернильный акцент */
+  --ink-solid: #181818;
+  --ink-solid-hover: #2f2f2d;
+  --ink-contrast: #f7f7f5;
 
-  /* Семантика: польза / внимание / риск */
-  --ok-bg: #eefbf3;
-  --ok-border: #bfe9ce;
-  --ok-text: #156236;
+  /* 5 пастелей палитры (привязаны к 5 фазам и графическим акцентам) */
+  --pastel-1: #b9bdf4; /* Лаванда — Фаза I */
+  --pastel-2: #d5e7ac; /* Матча — Фаза II */
+  --pastel-3: #f4c6a5; /* Персик — Фаза III */
+  --pastel-4: #e9b9d8; /* Орхидея — Фаза IV */
+  --pastel-5: #eedb91; /* Лимон — Фаза V */
+  --pastel-ink: #181818;
 
-  --warn-bg: #fef8e7;
-  --warn-border: #f4d88c;
-  --warn-text: #8a5607;
+  /* Текущая пастель активной фазы (переопределяется на контейнере data-phase) */
+  --phase-pastel: var(--pastel-1);
 
-  --danger-bg: #fef0f0;
-  --danger-border: #f8c4c4;
-  --danger-text: #9f2020;
+  /* Функциональный акцент для схем */
+  --accent: #181818;
+  --accent-soft: var(--pastel-1);
+  --accent-border: rgba(24, 24, 24, 0.18);
 
-  /* Тени */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-  --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
-  --overlay-bg: rgba(15, 23, 42, 0.36);
+  /* Спокойная семантика (статусы, diff, угрозы) */
+  --ok-bg: #e5f1cb;
+  --ok-border: #bdd48b;
+  --ok-text: #275317;
+
+  --warn-bg: #f6e8b1;
+  --warn-border: #ddc66e;
+  --warn-text: #6e5006;
+
+  --danger-bg: #f8d7d3;
+  --danger-border: #e5aba4;
+  --danger-text: #96221c;
+
+  /* Синтаксис кода */
+  --code-kw: #181818;
+  --code-str: #2c6222;
+  --code-comment: #858582;
+  --code-tag: #4e53a8;
+  --code-num: #9a5b12;
+
+  /* Мягкие тени (только для модалок и тактильных стикеров) */
+  --shadow-xs: 0 1px 2px rgba(24, 24, 24, 0.05);
+  --shadow-sticker: 0 6px 18px rgba(24, 24, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --shadow-lg: 0 24px 64px rgba(24, 24, 24, 0.14), 0 4px 16px rgba(24, 24, 24, 0.06);
+  --overlay-bg: rgba(24, 24, 24, 0.36);
+
+  --grid-dot: rgba(24, 24, 24, 0.1);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg-page: #0d0f14;
-  --bg-surface: #13161e;
-  --bg-subtle: #191d28;
-  --bg-hover: #212635;
-  --bg-code: #1b202d;
-  --bg-glass: rgba(13, 15, 20, 0.84);
+  /* Тёмная тема: глубокий тёплый графит + те же 5 пастелей с идеальным контрастом */
+  --bg-page: #131312;
+  --bg-surface: #1b1b19;
+  --bg-subtle: #222220;
+  --bg-hover: #2b2b28;
+  --bg-code: #1d1d1b;
+  --bg-glass: rgba(19, 19, 18, 0.86);
 
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-default: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.24);
+  --border-subtle: rgba(247, 247, 245, 0.08);
+  --border-default: rgba(247, 247, 245, 0.15);
+  --border-strong: rgba(247, 247, 245, 0.28);
 
-  --text-primary: #eef1f6;
-  --text-secondary: #b5bece;
-  --text-muted: #848ea2;
-  --text-faint: #646e82;
+  --text-primary: #f5f5f2;
+  --text-secondary: #b4b4ae;
+  --text-muted: #84847e;
+  --text-faint: #5c5c58;
 
-  --accent: #748ffc;
-  --accent-hover: #91a7ff;
-  --accent-soft: rgba(116, 143, 252, 0.12);
-  --accent-soft-hover: rgba(116, 143, 252, 0.2);
-  --accent-border: rgba(116, 143, 252, 0.32);
-  --accent-contrast: #0d0f14;
+  --ink-solid: #f5f5f2;
+  --ink-solid-hover: #e2e2dc;
+  --ink-contrast: #131312;
 
-  --ok-bg: rgba(34, 197, 94, 0.1);
-  --ok-border: rgba(74, 222, 128, 0.26);
-  --ok-text: #7ce3a2;
+  /* В тёмной теме пастельные блоки остаются выразительными с тёмным текстом #181818 */
+  --pastel-1: #b9bdf4;
+  --pastel-2: #d5e7ac;
+  --pastel-3: #f4c6a5;
+  --pastel-4: #e9b9d8;
+  --pastel-5: #eedb91;
+  --pastel-ink: #181818;
 
-  --warn-bg: rgba(245, 158, 11, 0.1);
-  --warn-border: rgba(251, 191, 36, 0.28);
-  --warn-text: #fcd374;
+  --accent: #f5f5f2;
+  --accent-border: rgba(245, 245, 242, 0.24);
 
-  --danger-bg: rgba(239, 68, 68, 0.11);
-  --danger-border: rgba(248, 113, 113, 0.28);
-  --danger-text: #fca5a5;
+  --ok-bg: rgba(213, 231, 172, 0.14);
+  --ok-border: rgba(213, 231, 172, 0.34);
+  --ok-text: #d5e7ac;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
-  --overlay-bg: rgba(4, 6, 10, 0.65);
+  --warn-bg: rgba(238, 219, 145, 0.14);
+  --warn-border: rgba(238, 219, 145, 0.34);
+  --warn-text: #eedb91;
+
+  --danger-bg: rgba(244, 150, 140, 0.14);
+  --danger-border: rgba(244, 150, 140, 0.34);
+  --danger-text: #f5a69d;
+
+  --code-kw: #f5f5f2;
+  --code-str: #d5e7ac;
+  --code-comment: #777772;
+  --code-tag: #b9bdf4;
+  --code-num: #eedb91;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.36);
+  --shadow-sticker: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.65);
+  --overlay-bg: rgba(0, 0, 0, 0.7);
+
+  --grid-dot: rgba(247, 247, 245, 0.09);
 
   color-scheme: dark;
 }
+
+/* Автоматическая привязка пастели к текущей фазе */
+[data-phase='1'] { --phase-pastel: var(--pastel-1); }
+[data-phase='2'] { --phase-pastel: var(--pastel-2); }
+[data-phase='3'] { --phase-pastel: var(--pastel-3); }
+[data-phase='4'] { --phase-pastel: var(--pastel-4); }
+[data-phase='5'] { --phase-pastel: var(--pastel-5); }
