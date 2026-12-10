@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wiki-vibecode-v1'
+const CACHE_NAME = 'wiki-vibecode-v3'
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './favicon.svg']
 
 self.addEventListener('install', (event) => {

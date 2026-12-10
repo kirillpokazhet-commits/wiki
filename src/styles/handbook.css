@@ -1,0 +1,700 @@
+/*
+ * Практические блоки личного руководства:
+ * разбор кода по строкам, таблицы сравнения, карточки До/После,
+ * чертежи папок ниш, каталог скиллов и заметки ступеней.
+ */
+
+/* Полоса общего маршрута и цели ступени */
+.hb-goal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hb-goal-box {
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.hb-goal-box--outcome {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+}
+
+.hb-goal-box--outcome .wf-label {
+  color: var(--ok-text);
+}
+
+/* Краткий тизер урока */
+.hb-lesson-summary {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+/* Структурированные тезисы внутри урока */
+.hb-keypoints {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hb-keypoint-card {
+  padding: 13px 15px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hb-keypoint-card strong {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.hb-keypoint-card p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* Разбор реального кода с пояснением строчек */
+.hb-code-walkthrough {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  overflow: hidden;
+}
+
+.hb-code-walkthrough__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.hb-code-walkthrough__path {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.hb-code-walkthrough__caption {
+  padding: 10px 14px 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.hb-code-block {
+  margin: 0;
+  padding: 12px 14px 14px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.hb-annotations {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hb-annotation-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.48;
+  align-items: baseline;
+}
+
+.hb-annotation-row code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-code);
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.hb-annotation-row span {
+  color: var(--text-secondary);
+}
+
+/* Таблицы сравнения (адаптивные, без поломки ширины 390px) */
+.hb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.hb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.5;
+  min-width: 520px;
+}
+
+.hb-table th {
+  text-align: left;
+  padding: 10px 13px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-default);
+  font-size: 11.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.hb-table td {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+
+.hb-table tr:last-child td {
+  border-bottom: none;
+}
+
+.hb-table td:first-child {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Практическое задание «Попробуй руками прямо сейчас» */
+.hb-hands-on {
+  padding: 15px 17px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hb-hands-on__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.hb-hands-on__title svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.hb-hands-on__list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--text-primary);
+}
+
+/* Личные заметки к ступени */
+.hb-notes-card {
+  padding: 18px 20px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hb-notes-textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px; /* >=16px для предотвращения авто-зума в iOS Safari */
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.hb-notes-textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Рабочие инструкции (Playbooks) */
+.hb-playbook-card {
+  padding: 22px 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hb-playbook-card--emergency {
+  border-color: var(--danger-border);
+}
+
+.hb-where-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.hb-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hb-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+}
+
+.hb-step-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.hb-playbook-card--emergency .hb-step-num {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.hb-step-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hb-step-body strong {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.hb-step-body p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.hb-step-cmd {
+  margin-top: 4px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-code);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hb-step-cmd pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  flex: 1;
+}
+
+/* Блок сравнения До / После */
+.hb-diff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hb-diff-panel {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.hb-diff-panel__head {
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 650;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hb-diff-panel--before .hb-diff-panel__head {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.hb-diff-panel--after .hb-diff-panel__head {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.hb-diff-panel pre {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.52;
+  overflow-x: auto;
+}
+
+/* Навигатор стеков, ниш и хостингов */
+.hb-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.hb-subtab {
+  flex: 1;
+  min-width: 150px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.hb-subtab:hover {
+  color: var(--text-primary);
+}
+
+.hb-subtab--active {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.hb-stack-4grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hb-stack-cell {
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hb-stack-cell strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.hb-folder-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.hb-folder-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 13px;
+  align-items: baseline;
+}
+
+.hb-folder-row:last-child {
+  border-bottom: none;
+}
+
+.hb-folder-path {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  word-break: break-word;
+}
+
+.hb-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hb-info-card {
+  padding: 20px 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hb-bullet-list {
+  margin: 0;
+  padding-left: 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.hb-bullet-list li {
+  color: var(--text-primary);
+}
+
+@media (max-width: 900px) {
+  .hb-goal-grid,
+  .hb-diff-grid,
+  .hb-stack-4grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hb-annotation-row,
+  .hb-folder-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .hb-playbook-card,
+  .hb-info-card {
+    padding: 16px 15px;
+  }
+
+  .wf-input {
+    font-size: 16px;
+  }
+}
+
+/* =========================================================
+ * Сквозные связи уроков, группировка по 5 фазам и проекты-вехи
+ * ========================================================= */
+
+.hb-phase-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.hb-phase-label {
+  padding: 4px 10px 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hb-why-order {
+  padding: 12px 15px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--text-primary);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hb-why-order svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+/* Мостик связи урока с предыдущим и следующим шагом */
+.hb-chain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.hb-chain-cell {
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hb-chain-cell--next {
+  background: var(--bg-page);
+  border-color: var(--accent-border);
+}
+
+.hb-chain-cell__tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hb-chain-cell--next .hb-chain-cell__tag {
+  color: var(--accent);
+}
+
+/* Перекрёстные ссылки на связанные инструкции, ниши, скиллы и чек-листы */
+.hb-crosslinks {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.hb-crosslinks__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.hb-crosslink-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 550;
+  text-align: left;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.hb-crosslink-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-0.5px);
+}
+
+/* Боевая веха / Проект модуля */
+.hb-milestone-card {
+  padding: 22px 24px;
+  border: 1.5px solid var(--ok-border);
+  border-radius: var(--radius-lg);
+  background: var(--ok-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hb-milestone-card__title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.hb-milestone-card__desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.hb-milestone-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}

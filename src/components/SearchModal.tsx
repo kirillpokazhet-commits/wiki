@@ -1,111 +1,140 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, FlaskConical, Search, Sparkles, Tag, X } from 'lucide-react'
-import { PRACTICE_CASES } from '../content/cases'
-import { GLOSSARY_TERMS } from '../content/glossary'
-import { BOOK_MODULES } from '../content/modules'
-import { PROMPT_LIBRARY } from '../content/prompts'
+import {
+  AlertTriangle,
+  BookOpen,
+  FileText,
+  Layers,
+  Search,
+  Wrench,
+  X,
+} from 'lucide-react'
+import { SKILLS_CATALOG } from '../content/arsenal'
+import { CURRICULUM_STAGES } from '../content/curriculum'
+import { PLAYBOOKS } from '../content/playbooks'
+import { HOSTING_GUIDES, NICHE_BLUEPRINTS } from '../content/stackNavigator'
 
 interface SearchModalProps {
   isOpen: boolean
   onClose: () => void
-  onOpenTerm: (termId: string) => void
-  onNavigateModule: (moduleId: string) => void
-  onNavigateCase: (caseId: string) => void
-  onNavigatePrompts: () => void
+  onSelectLesson: (stageId: string, lessonId: string) => void
+  onSelectPlaybook: (playbookId: string) => void
+  onSelectNiche: (nicheId: string) => void
+  onSelectHosting: () => void
+  onSelectSkill: (skillId: string) => void
 }
 
-const SUGGESTED_QUERIES = [
+const QUICK_SUGGESTIONS = [
   'сломал сайт',
-  'пароль',
-  'ветка',
-  'квота',
-  'деплой',
-  'скилл',
+  'VITE_ ключи',
+  'поменять шрифт',
+  'хостинг РФ',
+  'где искать скиллы',
+  'RLS Supabase',
+  'PWA',
+  'Лестница 5 проектов',
 ]
 
 export function SearchModal({
   isOpen,
   onClose,
-  onOpenTerm,
-  onNavigateModule,
-  onNavigateCase,
-  onNavigatePrompts,
+  onSelectLesson,
+  onSelectPlaybook,
+  onSelectNiche,
+  onSelectHosting,
+  onSelectSkill,
 }: SearchModalProps) {
   const [query, setQuery] = useState('')
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     if (!isOpen) return
     setQuery('')
-    window.setTimeout(() => inputRef.current?.focus(), 20)
-    const onKeyDown = (e: KeyboardEvent) => {
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 40)
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [isOpen, onClose])
 
-  const normalized = query.trim().toLowerCase()
-
   const results = useMemo(() => {
-    if (!normalized) return null
+    const q = query.trim().toLowerCase()
+    if (!q) return null
 
-    const terms = GLOSSARY_TERMS.filter(
-      (t) =>
-        t.simpleName.toLowerCase().includes(normalized) ||
-        t.term.toLowerCase().includes(normalized) ||
-        t.shortExplanation.toLowerCase().includes(normalized) ||
-        t.searchKeywords.some((kw) => kw.toLowerCase().includes(normalized))
-    )
+    const playbooks = PLAYBOOKS.filter(
+      (pb) =>
+        pb.title.toLowerCase().includes(q) ||
+        pb.whenToOpen.toLowerCase().includes(q) ||
+        pb.dontDo.toLowerCase().includes(q) ||
+        pb.searchKeywords.some((k) => k.toLowerCase().includes(q))
+    ).slice(0, 5)
 
-    const modules = BOOK_MODULES.filter(
-      (m) =>
-        m.title.toLowerCase().includes(normalized) ||
-        m.subtitle.toLowerCase().includes(normalized) ||
-        m.lessons.some(
+    const lessons = CURRICULUM_STAGES.flatMap((stage) =>
+      stage.lessons
+        .filter(
           (l) =>
-            l.title.toLowerCase().includes(normalized) ||
-            l.paragraphs.some((p) => p.toLowerCase().includes(normalized))
-        ) ||
-        (m.plannedTopics ?? []).some((pt) => pt.toLowerCase().includes(normalized))
+            l.title.toLowerCase().includes(q) ||
+            l.summary.toLowerCase().includes(q) ||
+            l.paragraphs.some((p) => p.toLowerCase().includes(q))
+        )
+        .map((lesson) => ({ stage, lesson }))
+    ).slice(0, 6)
+
+    const niches = NICHE_BLUEPRINTS.filter(
+      (n) =>
+        n.name.toLowerCase().includes(q) ||
+        n.summary.toLowerCase().includes(q) ||
+        n.recommendedStack.frontend.toLowerCase().includes(q) ||
+        n.recommendedStack.dataAndBackend.toLowerCase().includes(q)
     )
 
-    const cases = PRACTICE_CASES.filter(
-      (c) =>
-        c.title.toLowerCase().includes(normalized) ||
-        c.situation.toLowerCase().includes(normalized) ||
-        c.tag.toLowerCase().includes(normalized)
-    )
+    const hostings = HOSTING_GUIDES.filter(
+      (h) =>
+        h.name.toLowerCase().includes(q) ||
+        h.bestFor.toLowerCase().includes(q) ||
+        h.worksInRussia.toLowerCase().includes(q) ||
+        (q.includes('хостинг') || q.includes('рф') || q.includes('деплой'))
+    ).slice(0, 3)
 
-    const prompts = PROMPT_LIBRARY.filter(
-      (p) =>
-        p.title.toLowerCase().includes(normalized) ||
-        p.whenToUse.toLowerCase().includes(normalized) ||
-        p.prompt.toLowerCase().includes(normalized)
-    )
+    const skills = SKILLS_CATALOG.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.whatItSolves.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q) ||
+        q.includes('скилл')
+    ).slice(0, 4)
 
-    return { terms, modules, cases, prompts }
-  }, [normalized])
+    return { playbooks, lessons, niches, hostings, skills }
+  }, [query])
 
   if (!isOpen) return null
 
-  const totalCount = results
-    ? results.terms.length +
-      results.modules.length +
-      results.cases.length +
-      results.prompts.length
-    : 0
+  const hasAnyResult =
+    results &&
+    (results.playbooks.length > 0 ||
+      results.lessons.length > 0 ||
+      results.niches.length > 0 ||
+      results.hostings.length > 0 ||
+      results.skills.length > 0)
 
   return (
-    <div className="wf-overlay" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="wf-search-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="wf-overlay" onClick={onClose}>
+      <div
+        className="wf-search-modal"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-label="Поиск по руководству"
+      >
         <div className="wf-search-modal__bar">
-          <Search size={18} className="wf-muted" />
+          <Search size={17} />
           <input
             ref={inputRef}
             type="text"
             className="wf-search-modal__input"
-            placeholder="Ищи по-русски или термином: «сломал сайт», «branch», «.env»…"
+            placeholder="Напиши вопрос: «сломал проект», «шрифт», «хостинг», «скиллы», «PWA»..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -122,133 +151,141 @@ export function SearchModal({
         <div className="wf-search-modal__body">
           {!results ? (
             <div className="wf-search-empty">
-              <div className="wf-label">Попробуй жизненный запрос:</div>
+              <span className="wf-label">Популярные рабочие вопросы:</span>
               <div className="wf-chips">
-                {SUGGESTED_QUERIES.map((q) => (
+                {QUICK_SUGGESTIONS.map((item) => (
                   <button
-                    key={q}
+                    key={item}
                     type="button"
                     className="wf-chip"
-                    onClick={() => setQuery(q)}
+                    onClick={() => setQuery(item)}
                   >
-                    {q}
+                    {item}
                   </button>
                 ))}
               </div>
-              <p className="wf-muted">
-                Поиск понимает и обычные фразы («куда класть пароль», «вернуть назад»), и
-                точные термины (`commit`, `staging`, `Skills`).
-              </p>
             </div>
-          ) : totalCount === 0 ? (
-            <div className="wf-search-empty">
-              <p>
-                По запросу <strong>«{query}»</strong> пока ничего не найдено.
-              </p>
-              <p className="wf-muted">
-                Попробуй более короткое слово — например, «ветка», «квота» или «деплой».
-              </p>
+          ) : !hasAnyResult ? (
+            <div className="wf-empty-box">
+              По запросу «{query}» ничего не нашлось. Попробуй короче: например,
+              «шрифт», «хостинг», «откат», «скилл», «лендинг».
             </div>
           ) : (
             <div className="wf-search-results">
-              {results.terms.length > 0 ? (
+              {results.playbooks.length > 0 && (
                 <div className="wf-search-group">
-                  <div className="wf-label">Словарь терминов ({results.terms.length})</div>
-                  {results.terms.map((term) => (
+                  <span className="wf-label">Пошаговые инструкции и спасение</span>
+                  {results.playbooks.map((pb) => (
                     <button
-                      key={term.id}
+                      key={pb.id}
                       type="button"
                       className="wf-search-row"
                       onClick={() => {
+                        onSelectPlaybook(pb.id)
                         onClose()
-                        onOpenTerm(term.id)
                       }}
                     >
-                      <Tag size={15} />
+                      {pb.isEmergency ? (
+                        <AlertTriangle size={15} />
+                      ) : (
+                        <FileText size={15} />
+                      )}
                       <div>
-                        <div className="wf-search-row__title">
-                          {term.simpleName}{' '}
-                          <span className="wf-muted">«{term.term}»</span>
-                        </div>
-                        <div className="wf-search-row__sub">{term.shortExplanation}</div>
+                        <div className="wf-search-row__title">{pb.title}</div>
+                        <div className="wf-search-row__sub">{pb.whenToOpen}</div>
                       </div>
                     </button>
                   ))}
                 </div>
-              ) : null}
+              )}
 
-              {results.cases.length > 0 ? (
+              {results.lessons.length > 0 && (
                 <div className="wf-search-group">
-                  <div className="wf-label">
-                    Моделируемые ситуации ({results.cases.length})
-                  </div>
-                  {results.cases.map((c) => (
+                  <span className="wf-label">Уроки программы обучения</span>
+                  {results.lessons.map(({ stage, lesson }) => (
                     <button
-                      key={c.id}
+                      key={lesson.id}
                       type="button"
                       className="wf-search-row"
                       onClick={() => {
+                        onSelectLesson(stage.id, lesson.id)
                         onClose()
-                        onNavigateCase(c.id)
-                      }}
-                    >
-                      <FlaskConical size={15} />
-                      <div>
-                        <div className="wf-search-row__title">{c.title}</div>
-                        <div className="wf-search-row__sub">{c.tag}</div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-
-              {results.modules.length > 0 ? (
-                <div className="wf-search-group">
-                  <div className="wf-label">Модули книги ({results.modules.length})</div>
-                  {results.modules.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className="wf-search-row"
-                      onClick={() => {
-                        onClose()
-                        onNavigateModule(m.id)
                       }}
                     >
                       <BookOpen size={15} />
                       <div>
                         <div className="wf-search-row__title">
-                          Модуль {m.number}. {m.title}
+                          Ступень {stage.number} · {lesson.title}
                         </div>
-                        <div className="wf-search-row__sub">{m.subtitle}</div>
+                        <div className="wf-search-row__sub">{lesson.summary}</div>
                       </div>
                     </button>
                   ))}
                 </div>
-              ) : null}
+              )}
 
-              {results.prompts.length > 0 ? (
+              {(results.niches.length > 0 || results.hostings.length > 0) && (
                 <div className="wf-search-group">
-                  <div className="wf-label">Шпаргалки и промпты ({results.prompts.length})</div>
-                  {results.prompts.map((p) => (
+                  <span className="wf-label">Стеки, ниши и хостинги</span>
+                  {results.niches.map((n) => (
                     <button
-                      key={p.id}
+                      key={n.id}
                       type="button"
                       className="wf-search-row"
                       onClick={() => {
+                        onSelectNiche(n.id)
                         onClose()
-                        onNavigatePrompts()
                       }}
                     >
-                      <Sparkles size={15} />
+                      <Layers size={15} />
                       <div>
-                        <div className="wf-search-row__title">{p.title}</div>
-                        <div className="wf-search-row__sub">{p.whenToUse}</div>
+                        <div className="wf-search-row__title">{n.name}</div>
+                        <div className="wf-search-row__sub">{n.summary}</div>
+                      </div>
+                    </button>
+                  ))}
+                  {results.hostings.map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      className="wf-search-row"
+                      onClick={() => {
+                        onSelectHosting()
+                        onClose()
+                      }}
+                    >
+                      <Layers size={15} />
+                      <div>
+                        <div className="wf-search-row__title">Хостинг: {h.name}</div>
+                        <div className="wf-search-row__sub">{h.bestFor}</div>
                       </div>
                     </button>
                   ))}
                 </div>
-              ) : null}
+              )}
+
+              {results.skills.length > 0 && (
+                <div className="wf-search-group">
+                  <span className="wf-label">Скиллы для агента</span>
+                  {results.skills.map((sk) => (
+                    <button
+                      key={sk.id}
+                      type="button"
+                      className="wf-search-row"
+                      onClick={() => {
+                        onSelectSkill(sk.id)
+                        onClose()
+                      }}
+                    >
+                      <Wrench size={15} />
+                      <div>
+                        <div className="wf-search-row__title">Скилл: {sk.name}</div>
+                        <div className="wf-search-row__sub">{sk.whatItSolves}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -24,9 +24,9 @@
 
   /* Размеры каркаса */
   --topbar-h: 58px;
-  --sidebar-w: 280px;
+  --sidebar-w: 292px;
   --bottombar-h: 64px;
-  --content-max-w: 760px;
+  --content-max-w: 840px;
 
   /* Светлая тема (по умолчанию) */
   --bg-page: #fbfbfc;

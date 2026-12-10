@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react'
 
 export interface UserProgress {
   completedLessons: string[]
-  solvedCases: Record<string, string>
+  checkedItems: string[]
   bookmarks: string[]
+  personalNotes: Record<string, string>
 }
 
-const STORAGE_KEY = 'wiki-vibecode-progress-v1'
+const STORAGE_KEY = 'personal-dev-handbook-progress-v2'
 
 const DEFAULT_PROGRESS: UserProgress = {
   completedLessons: [],
-  solvedCases: {},
+  checkedItems: [],
   bookmarks: [],
+  personalNotes: {},
 }
 
 function loadProgress(): UserProgress {
@@ -23,11 +25,12 @@ function loadProgress(): UserProgress {
       completedLessons: Array.isArray(parsed.completedLessons)
         ? parsed.completedLessons
         : [],
-      solvedCases:
-        parsed.solvedCases && typeof parsed.solvedCases === 'object'
-          ? parsed.solvedCases
-          : {},
+      checkedItems: Array.isArray(parsed.checkedItems) ? parsed.checkedItems : [],
       bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+      personalNotes:
+        parsed.personalNotes && typeof parsed.personalNotes === 'object'
+          ? parsed.personalNotes
+          : {},
     }
   } catch {
     return DEFAULT_PROGRESS
@@ -41,7 +44,7 @@ export function useProgress() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
     } catch {
-      // ignore quota/private mode errors
+      // ignore storage errors in private mode
     }
   }, [progress])
 
@@ -57,22 +60,24 @@ export function useProgress() {
     })
   }
 
-  const selectCaseOption = (caseId: string, optionId: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      solvedCases: {
-        ...prev.solvedCases,
-        [caseId]: optionId,
-      },
-    }))
+  const toggleChecklistItem = (itemId: string) => {
+    setProgress((prev) => {
+      const exists = prev.checkedItems.includes(itemId)
+      return {
+        ...prev,
+        checkedItems: exists
+          ? prev.checkedItems.filter((id) => id !== itemId)
+          : [...prev.checkedItems, itemId],
+      }
+    })
   }
 
-  const resetCase = (caseId: string) => {
-    setProgress((prev) => {
-      const next = { ...prev.solvedCases }
-      delete next[caseId]
-      return { ...prev, solvedCases: next }
-    })
+  const resetChecklistItems = (itemIds: string[]) => {
+    const setToClear = new Set(itemIds)
+    setProgress((prev) => ({
+      ...prev,
+      checkedItems: prev.checkedItems.filter((id) => !setToClear.has(id)),
+    }))
   }
 
   const toggleBookmark = (key: string) => {
@@ -89,15 +94,26 @@ export function useProgress() {
 
   const isBookmarked = (key: string) => progress.bookmarks.includes(key)
 
+  const setNote = (stageId: string, text: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      personalNotes: {
+        ...prev.personalNotes,
+        [stageId]: text,
+      },
+    }))
+  }
+
   const resetAll = () => setProgress(DEFAULT_PROGRESS)
 
   return {
     progress,
     toggleLesson,
-    selectCaseOption,
-    resetCase,
+    toggleChecklistItem,
+    resetChecklistItems,
     toggleBookmark,
     isBookmarked,
+    setNote,
     resetAll,
   }
 }
